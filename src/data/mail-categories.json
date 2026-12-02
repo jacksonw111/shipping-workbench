@@ -1,0 +1,122 @@
+[
+  {
+    "id": "jianhua",
+    "name": "建华航运",
+    "match": { "subjectIncludes": ["建华", "jianhua"], "senderIncludes": ["jianhua"], "filenameIncludes": ["jianhua"] }
+  },
+  {
+    "id": "ugl",
+    "name": "UGL 联合环球",
+    "match": { "subjectIncludes": ["UGL"], "senderIncludes": ["ugl"], "filenameIncludes": ["ugl"] }
+  },
+  {
+    "id": "cul",
+    "name": "宁波CUL",
+    "match": { "subjectIncludes": ["CUL"], "senderIncludes": ["cul"], "filenameIncludes": ["cul"] }
+  },
+  {
+    "id": "vuxx",
+    "name": "VUXX 福途",
+    "match": { "subjectIncludes": ["VUXX", "福途"], "senderIncludes": ["vuxx"], "filenameIncludes": ["vuxx"] }
+  },
+  {
+    "id": "kestrel",
+    "name": "KESTREL-Benline代理",
+    "match": {
+      "subjectIncludes": ["KESTREL", "BENLINE"],
+      "senderIncludes": ["kestrel", "benline"],
+      "filenameIncludes": ["kestrel", "benline"]
+    }
+  },
+  {
+    "id": "shenyuan",
+    "name": "厦门神原",
+    "match": { "subjectIncludes": ["神原", "SHENYUAN"], "senderIncludes": ["shenyuan"], "filenameIncludes": ["shenyuan"] }
+  },
+  {
+    "id": "unifeeder",
+    "name": "UNIFEEDER",
+    "match": { "subjectIncludes": ["UNIFEEDER"], "senderIncludes": ["unifeeder"], "filenameIncludes": ["unifeeder"] }
+  },
+  {
+    "id": "kawa",
+    "name": "嘉华KAWA",
+    "match": { "subjectIncludes": ["KAWA", "嘉华"], "senderIncludes": ["kawa"], "filenameIncludes": ["kawa"] }
+  },
+  {
+    "id": "panda",
+    "name": "PANDA 船期表",
+    "match": { "subjectIncludes": ["PANDA"], "senderIncludes": ["panda"], "filenameIncludes": ["rasp", "panda"] }
+  },
+  {
+    "id": "esl",
+    "name": "ESL 宁波",
+    "match": { "subjectIncludes": ["ESL"], "senderIncludes": ["esl"], "filenameIncludes": ["esl"] }
+  },
+  {
+    "id": "asl",
+    "name": "ASL 船期表自动下载",
+    "match": { "subjectIncludes": ["ASL"], "senderIncludes": ["asl"], "filenameIncludes": ["asl"] }
+  },
+  {
+    "id": "slg",
+    "name": "SLG 船期表自动下载",
+    "match": { "subjectIncludes": ["SLG"], "senderIncludes": ["slg"], "filenameIncludes": ["slg"] }
+  },
+  {
+    "id": "rtg",
+    "name": "RTG 更新提示",
+    "match": { "subjectIncludes": ["RTG"], "senderIncludes": ["rtg"], "filenameIncludes": ["rtg"] }
+  },
+  {
+    "id": "grimaldi",
+    "name": "格里马尔迪 船期表更新",
+    "match": {
+      "subjectIncludes": ["格里马尔迪", "GRIMALDI"],
+      "senderIncludes": ["grimaldi"],
+      "filenameIncludes": ["grimaldi"]
+    }
+  },
+  {
+    "id": "anfu",
+    "name": "安福航运 船期表自动下载",
+    "match": { "subjectIncludes": ["安福", "ANFU"], "senderIncludes": ["anfu"], "filenameIncludes": ["anfu"] }
+  },
+  {
+    "id": "xinglianhai",
+    "name": "兴联海",
+    "match": {
+      "subjectIncludes": ["兴联海", "XINGLIANHAI"],
+      "senderIncludes": ["xinglianhai"],
+      "filenameIncludes": ["xinglianhai"]
+    }
+  },
+  {
+    "id": "whl",
+    "name": "厦门WHL 船期表",
+    "match": { "subjectIncludes": ["WHL"], "senderIncludes": ["whl"], "filenameIncludes": ["whl"] }
+  },
+  {
+    "id": "hpl",
+    "name": "HPL 新闻订阅",
+    "match": {
+      "subjectIncludes": ["HPL", "赫伯罗特", "HAPAG"],
+      "senderIncludes": ["hpl", "hapag"],
+      "filenameIncludes": ["hpl", "hapag"]
+    }
+  },
+  {
+    "id": "pil",
+    "name": "PIL / NANSHA 船期表",
+    "match": {
+      "subjectIncludes": ["NANSHA", "PIL"],
+      "senderIncludes": ["pilship"],
+      "filenameIncludes": ["nansha", "pil"]
+    }
+  },
+  {
+    "id": "alphaliner",
+    "name": "Alphaliner",
+    "match": { "subjectIncludes": ["ALPHALINER"], "senderIncludes": ["alphaliner"], "filenameIncludes": ["alphaliner"] }
+  }
+]

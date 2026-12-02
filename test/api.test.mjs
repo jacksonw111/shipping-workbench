@@ -467,6 +467,60 @@ test('版本更新接口:检查与一键更新', async () => {
   }
 });
 
+test('附件分类接口:图片被排除,分类计数与分页一起返回', async () => {
+  const home = tempHome();
+  const mailDir = path.join(home, 'mail');
+  fs.mkdirSync(mailDir, { recursive: true });
+  const record = (uid, date, subject, attachments) => ({
+    uid,
+    subject,
+    from: 'Logwing <ops@logwing.com>',
+    date,
+    attachments,
+  });
+  fs.writeFileSync(
+    path.join(mailDir, 'messages.json'),
+    JSON.stringify([
+      record('11', 1764000000000, 'PANDA 船期表', [
+        { id: '01-rasp.pdf', filename: 'rasp.pdf', contentType: 'application/octet-stream', size: 1234 },
+        { id: '02-logo.png', filename: 'logo.png', contentType: 'image/png', contentId: 'c1', size: 99 },
+      ]),
+      record('12', 1763000000000, 'ASL 船期表更新', [
+        { id: '01-asl.xlsx', filename: 'ASL-daily.xlsx', contentType: 'application/octet-stream', size: 2048 },
+      ]),
+      record('13', 1762000000000, '月度汇率表', [
+        { id: '01-rate.xlsx', filename: 'fx.xlsx', contentType: 'application/octet-stream', size: 512 },
+      ]),
+    ]),
+  );
+  const server = await startServer(home);
+  const base = `http://127.0.0.1:${server.address().port}/shipping-workbench/api`;
+  try {
+    let data = await fetch(`${base}/mail/shelf?limit=1`).then((res) => res.json());
+    assert.equal(data.total, 3, '三个业务附件');
+    assert.equal(data.items.length, 1, 'limit 生效');
+    assert.equal(data.items[0].filename, 'rasp.pdf');
+    assert.equal(data.excludedImages, 1, '内嵌 png 被排除');
+
+    const counts = new Map(data.categories.map((row) => [row.id, row.count]));
+    assert.equal(counts.get('panda'), 1);
+    assert.equal(counts.get('asl'), 1);
+    assert.equal(counts.get('unclassified'), 1);
+
+    data = await fetch(`${base}/mail/shelf?category=panda`).then((res) => res.json());
+    assert.equal(data.total, 1);
+    assert.equal(data.items[0].categoryName, 'PANDA 船期表');
+
+    data = await fetch(`${base}/mail/shelf?category=asl&offset=1`).then((res) => res.json());
+    assert.equal(data.items.length, 0, '越过末页返回空列表');
+
+    data = await fetch(`${base}/mail/shelf?q=fx.xlsx`).then((res) => res.json());
+    assert.equal(data.total, 1, '关键字打文件名');
+  } finally {
+    server.close();
+  }
+});
+
 test('没有更新器时接口给 501,而不是 500', async () => {
   const home = tempHome();
   const server = await startServer(home);

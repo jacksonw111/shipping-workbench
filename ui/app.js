@@ -5,6 +5,7 @@ const TABS = [
   ['track', '轨迹检测'],
   ['schedule', '船期对比'],
   ['mail', '邮件'],
+  ['shelf', '附件分类'],
   ['congestion', '塞港'],
   ['settings', '设置'],
 ];
@@ -73,6 +74,13 @@ const state = {
     detail: null,
     list: { q: '', offset: 0, limit: 10, items: [], total: 0, loading: false },
     progress: null,
+  },
+  shelf: {
+    category: 'all',
+    categories: [],
+    excludedImages: 0,
+    loaded: false,
+    list: { q: '', offset: 0, limit: 20, items: [], total: 0, loading: false },
   },
   update: { checking: false, applying: false, info: null, error: '' },
   prompts: { loaded: false, loading: false, track: { default: '', override: '', system: '' }, draft: null, saving: false },
@@ -334,6 +342,7 @@ function renderView() {
     track: renderTrack,
     schedule: renderSchedule,
     mail: renderMail,
+    shelf: renderShelf,
     congestion: renderCongestion,
     settings: renderSettings,
   };
@@ -2355,6 +2364,103 @@ function bindAttachmentButtons(root) {
   });
 }
 
+/* ----------------------------------------------------------------- shelf */
+
+/** 左侧目录:全部 + 每个分类;数字是该分类下已排除图片后的业务附件数。 */
+function shelfNavHtml(shelf) {
+  const all = shelf.categories.reduce((sum, row) => sum + row.count, 0);
+  const rows = [{ id: 'all', name: '全部', count: all }, ...shelf.categories];
+  return rows
+    .map(
+      (row) => `<button class="shelf-cat" data-category="${esc(row.id)}" data-empty="${row.count ? 'false' : 'true'}"
+        aria-pressed="${row.id === shelf.category}"><span class="truncate">${esc(row.name)}</span><em>${row.count}</em></button>`,
+    )
+    .join('');
+}
+
+/** 一行附件:文件名直接下载,主题/发件人保留原样便于核对。 */
+function shelfRowHtml(item) {
+  const href = `${API}/mail/attachments/${encodeURIComponent(item.uid)}/${encodeURIComponent(item.attachmentId)}`;
+  return `<tr>
+    <td><a class="shelf-file mono" href="${href}" download="${esc(item.filename)}" title="${esc(item.filename)}">${esc(item.filename)}</a></td>
+    <td><span class="chip" title="${esc(item.categoryName)}">${esc(item.categoryName)}</span></td>
+    <td title="${esc(item.subject)}">${esc(item.subject)}</td>
+    <td title="${esc(item.from)}">${esc(item.from.replace(/\s*<.*>$/, ''))}</td>
+    <td class="mono" title="${fmtTime(item.date)}">${fmtDate(item.date)}</td>
+    <td class="num">${bytes(item.size)}</td>
+  </tr>`;
+}
+
+function renderShelf(view) {
+  const shelf = state.shelf;
+  const cursor = shelf.list;
+  const columns = 6;
+  view.innerHTML = `
+    <div class="page-head">
+      <h1 class="page-title">附件分类</h1>
+      ${shelf.excludedImages ? `<div class="page-sub">已排除 ${shelf.excludedImages} 个图片附件</div>` : ''}
+    </div>
+    <div class="shelf">
+      <nav class="shelf-nav" id="shelf-nav" aria-label="附件分类">${shelfNavHtml(shelf)}</nav>
+      <div class="card shelf-card">
+        ${listControls('shelf', cursor, cursor.total, { placeholder: '搜索附件 / 主题 / 发件人', unit: '个附件' })}
+        <table class="table shelf-table">
+          <colgroup>
+            <col style="width:25%" /><col style="width:21%" /><col style="width:21%" />
+            <col style="width:12%" /><col style="width:11%" /><col style="width:10%" />
+          </colgroup>
+          <thead><tr><th>附件</th><th>分类</th><th>邮件主题</th><th>发件人</th><th>时间</th><th class="num">大小</th></tr></thead>
+          <tbody>
+            ${
+              cursor.loading
+                ? loadingRow(columns)
+                : cursor.items.length === 0
+                  ? loadingRow(columns, '这一类还没有附件')
+                  : cursor.items.map((item) => shelfRowHtml(item)).join('')
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+  view.querySelector('#shelf-nav').addEventListener('click', (event) => {
+    const button = event.target.closest('[data-category]');
+    if (!button) return;
+    shelf.category = button.dataset.category;
+    cursor.offset = 0;
+    loadShelf();
+  });
+  bindListControls(view, 'shelf', cursor, loadShelf);
+  if (!shelf.loaded && !cursor.loading) loadShelf();
+}
+
+/** 分类计数与列表一次取回:换分类只是换 category 参数,不再重算后端。 */
+async function loadShelf() {
+  const shelf = state.shelf;
+  const cursor = shelf.list;
+  cursor.loading = true;
+  render();
+  try {
+    const params = new URLSearchParams({
+      category: shelf.category,
+      q: cursor.q,
+      limit: String(cursor.limit),
+      offset: String(cursor.offset),
+    });
+    const data = await api(`/mail/shelf?${params}`);
+    shelf.categories = data.categories ?? [];
+    shelf.excludedImages = data.excludedImages ?? 0;
+    cursor.items = data.items ?? [];
+    cursor.total = data.total ?? 0;
+    shelf.loaded = true;
+  } catch (error) {
+    toast(error.message, 'error');
+  } finally {
+    cursor.loading = false;
+    render();
+  }
+}
+
 /* ------------------------------------------------------------- congestion */
 
 function renderCongestion(view) {
@@ -2703,7 +2809,7 @@ function withRestart(cursor, result) {
 nav.innerHTML = TABS.map(
   ([key, label], index) =>
     `<button class="nav-item${key === 'settings' ? ' nav-item-quiet' : ''}" data-tab="${key}"
-      data-emoji="${['✳', '↗', '⇄', '✉', '⚓', '⚙'][index]}">${label}</button>`,
+      data-emoji="${['✳', '↗', '⇄', '✉', '🗂', '⚓', '⚙'][index]}">${label}</button>`,
 ).join('');
 
 nav.addEventListener('click', (event) => {

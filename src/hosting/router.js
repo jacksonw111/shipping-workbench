@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HttpError, readBody, sendError, sendJson, parseMultipart } from '../util/http-util.js';
 import { ingestMailAttachments } from '../domain/mail-ingest.js';
+import { buildShelf, categoryCounts, filterShelf } from '../domain/attachment-shelf.js';
 import { buildSchedulePairs, matchRunForPair } from '../domain/schedule-pairs.js';
 import { parseSkillPackage } from '../domain/skill-compare.js';
 import { createHash } from 'node:crypto';
@@ -479,6 +480,20 @@ async function handleApi(req, res, url, route, services) {
     if (rest[0] === 'attachments' && rest[1] && rest[2] && method === 'GET') {
       const { attachment, data } = mail.readAttachment(rest[1], rest[2]);
       return sendDownload(res, data, attachment.filename, attachment.contentType || contentTypeFor(attachment.filename));
+    }
+    // 附件分类:目录计数一次全给(侧边栏要显示每个分类有多少),列表按分类 + 关键字分页。
+    if (rest[0] === 'shelf' && !rest[1] && method === 'GET') {
+      const { q, limit, offset } = pageParams(url);
+      const shelf = buildShelf({ messages: mail.listMessages() });
+      const filtered = filterShelf(shelf.items, { category: url.searchParams.get('category') ?? '', q });
+      return sendJson(res, 200, {
+        categories: categoryCounts(shelf.items),
+        excludedImages: shelf.excludedImages,
+        total: filtered.length,
+        limit,
+        offset,
+        items: filtered.slice(offset, offset + limit),
+      });
     }
   }
 

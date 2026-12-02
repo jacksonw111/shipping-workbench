@@ -747,6 +747,114 @@ textarea {
   padding: 3px 6px;
 }
 
+/* ---------------------------------------------------------------- 附件分类 */
+.shelf {
+  display: grid;
+  grid-template-columns: 208px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.shelf-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  position: sticky;
+  top: 0;
+  max-height: calc(100vh - 96px);
+  overflow: auto;
+}
+
+.shelf-cat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-2);
+  text-align: left;
+  cursor: pointer;
+}
+
+.shelf-cat span {
+  flex: 1;
+  min-width: 0;
+}
+
+.shelf-cat em {
+  font: 500 11.5px var(--mono);
+  font-style: normal;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.shelf-cat:hover {
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+.shelf-cat[aria-pressed='true'] {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.shelf-cat[data-empty='true'] {
+  color: var(--text-3);
+}
+
+.shelf-cat[aria-pressed='true'] em {
+  color: var(--text);
+}
+
+.shelf-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+/* 定宽 + 单行省略:文件名再长也不会把表格撑出横向滚动条 */
+.shelf-table {
+  table-layout: fixed;
+  width: 100%;
+}
+
+.shelf-table th,
+.shelf-table td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shelf-table .chip {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shelf-file {
+  display: block;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.shelf-file:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 900px) {
+  .shelf {
+    grid-template-columns: 1fr;
+  }
+  .shelf-nav {
+    position: static;
+    max-height: none;
+    flex-direction: row;
+    overflow-x: auto;
+  }
+}
+
 /* ---------------------------------------------------------------- 主面板内嵌 */
 body[data-embed='1'] .app {
   flex-direction: column;
